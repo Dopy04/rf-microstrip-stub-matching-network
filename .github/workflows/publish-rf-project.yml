@@ -2,7 +2,7 @@ name: Publish RF project source files and PDFs
 on:
   push:
     paths:
-      - "source-bundle.b64"
+      - "source-bundle.part6.b64"
   workflow_dispatch:
 
 permissions:
@@ -14,13 +14,14 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
-      - name: Extract provided KiCad files, reports, calculations and Gerbers
+      - name: Extract supplied KiCad files, reports, calculations and Gerbers
         run: |
           python3 - <<'PY'
           import base64, io, tarfile
           from pathlib import Path
-          raw=base64.b64decode(Path("source-bundle.b64").read_text().strip())
-          with tarfile.open(fileobj=io.BytesIO(raw),mode="r:gz") as t:
+          encoded="".join(Path(f"source-bundle.part{i}.b64").read_text().strip() for i in range(1,7))
+          raw=base64.b64decode(encoded)
+          with tarfile.open(fileobj=io.BytesIO(raw),mode="r:xz") as t:
               members=t.getmembers()
               for m in members:
                   path=Path(m.name)
