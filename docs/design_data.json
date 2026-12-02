@@ -1,0 +1,49 @@
+{
+  "nominal_frequency_GHz": 2,
+  "load_ohm": {
+    "real": 6.531,
+    "imag": 34.531
+  },
+  "reference_impedance_ohm": 50,
+  "substrate": {
+    "material": "FR4",
+    "dielectric_thickness_mm": 1.51,
+    "copper_thickness_mm": 0.035,
+    "relative_permittivity": 4.5,
+    "loss_tangent": 0.02
+  },
+  "microstrip_width_mm": 2.8,
+  "effective_permittivity_prior_estimate": 3.38994,
+  "guided_wavelength_mm_prior_estimate": 81.4132,
+  "smith_ideal_solution_A": {
+    "d_lambda_g": 0.3570195,
+    "l_lambda_g": 0.30008498,
+    "d_mm": 29.0660999574,
+    "l_mm": 24.430878493736
+  },
+  "smith_ideal_solution_B": {
+    "d_lambda_g": 0.448866,
+    "l_lambda_g": 0.19991565,
+    "d_mm": 36.5436174312,
+    "l_mm": 16.27577279658
+  },
+  "board_measured_from_kicad": {
+    "outline_width_mm": 50.3,
+    "outline_height_mm": 46.034,
+    "feed_from_tee_to_J1_pin_mm": 20,
+    "feed_from_J2_pin_to_tee_mm": 25.9675,
+    "estimated_load_edge_to_tee_mm": 27.5675,
+    "open_stub_centerline_mm": 23.81,
+    "nominal_open_end_reference_extension_mm": 1.4,
+    "open_stub_reference_to_end_mm": 25.21,
+    "top_RF_trace_width_mm": 2.8,
+    "through_via_objects": 0
+  },
+  "validation": {
+    "drc": "previous chat report: 0 errors for an earlier revision; not independently rerun on latest PCB",
+    "lvs": "not applicable to PCB",
+    "vna_s11": "no S11 dataset supplied",
+    "fabrication": "not verified",
+    "gerber": "provided export predates latest PCB; not approved for fabrication"
+  }
+}

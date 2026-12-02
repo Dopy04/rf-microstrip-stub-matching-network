@@ -1,0 +1,18 @@
+# KiCad local state and temporary files
+*-backups/
+*.kicad_prl
+*.lck
+*.bak
+*~
+fp-info-cache
+*.tmp
+*.zip
+.DS_Store
+__pycache__/
+
+# LaTeX build artefacts
+*.aux
+*.log
+*.out
+*.toc
+*.synctex.gz

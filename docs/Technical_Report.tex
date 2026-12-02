@@ -1,0 +1,108 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.05cm,top=2.1cm,bottom=2.1cm]{geometry}
+\usepackage[T1]{fontenc}\usepackage[utf8]{inputenc}\usepackage{lmodern}
+\usepackage{amsmath,amssymb,booktabs,array,graphicx,float,microtype,hyperref,siunitx}
+\hypersetup{colorlinks=false,pdfauthor={Gurpinder Singh Kaur; Ingrid Lopez; Victor Donet},pdftitle={2 GHz Open-Stub RF Matching Network - Technical Report}}
+\sisetup{detect-all,per-mode=symbol}
+\usepackage{fancyhdr}\pagestyle{fancy}\fancyhf{}\fancyhead[L]{\small 2 GHz Open-Stub Matching Network}\fancyhead[R]{\small Engineering portfolio report}\fancyfoot[C]{\thepage}
+\setlength{\parskip}{5pt}\setlength{\parindent}{0pt}
+\title{\vspace{-1cm}\textbf{Design of a 2 GHz Microstrip Impedance-Matching Network}\\[4pt]\large Single Open-Circuit Shunt Stub on FR-4}
+\author{Gurpinder Singh Kaur, Ingrid L\'opez and V\'ictor Donet\\[2pt]\small High-Frequency Electronics -- University of Barcelona}
+\date{Documentation prepared: 2 December 2026}
+\begin{document}\maketitle\vspace{-10pt}
+\begin{abstract}
+This report documents the theoretical design and available PCB implementation of a single open-circuit shunt-stub network intended to match a complex load of $Z_L=6.531+j34.531\,\Omega$ to a \SI{50}{\ohm} environment at \SI{2}{\giga\hertz}. A Smith-chart approach gives two ideal matching solutions. The supplied KiCad PCB uses \SI{2.8}{\milli\metre} microstrip routing on FR-4 with two edge-launch SMA connectors and a bottom-layer ground plane. The report distinguishes theoretical electrical lengths, physical PCB reference dimensions and unverified assumptions. \textbf{The attached materials do not include VNA measurements or evidence of a manufactured board; matching performance remains unvalidated.}
+\end{abstract}
+
+\section{Design brief and topology}
+The specified load and reference conditions are
+\begin{equation}
+ f_0=\SI{2}{\giga\hertz},\qquad Z_0=\SI{50}{\ohm},\qquad Z_L=6.531+j34.531\,\Omega.
+\end{equation}
+The required structure is a \textbf{single open-circuit stub connected in parallel} to a nominally \SI{50}{\ohm} feed line. The electrical design chooses (i) a distance $d$ from the load toward the generator/VNA to a tee junction, and (ii) an open-ended shunt-stub length $l$ that cancels the tee-point susceptance. The ideal calculation assumes lossless, uniform transmission lines and neglects connector and junction parasitics.
+\begin{figure}[H]\centering\includegraphics[width=.94\linewidth]{../figures/matching_topology.png}
+\caption{Functional topology. J2 denotes the load connector, J1 the VNA-side connector. Distance $d$ must be referenced to a clearly defined load calibration plane.}\end{figure}
+
+\section{Analytical Smith-chart construction}
+The load is first normalized:
+\begin{equation}
+ \overline{z}_L=\frac{Z_L}{Z_0}=0.13062+j0.69062,\qquad
+ \overline{y}_L=\frac{1}{\overline{z}_L}=0.26440-j1.39797.
+\end{equation}
+Because the stub is connected in shunt, the calculation is carried out in normalized admittance. The lossless line transformation is
+\begin{equation}\label{eq:yt}
+ \overline{y}(d)=\frac{\overline{y}_L+j\tan(\beta d)}{1+j\overline{y}_L\tan(\beta d)},\qquad \beta=\frac{2\pi}{\lambda_g}.
+\end{equation}
+The acceptable tee positions are the two intersections of the constant-reflection-coefficient circle with the unit-conductance locus $\Re\{\overline{y}(d)\}=1$. They give
+\begin{equation}
+ \overline{y}_A\simeq 1+j3.072,\quad \overline{y}_B\simeq 1-j3.072.
+\end{equation}
+An open-circuit stub has normalized input admittance $\overline{y}_{\rm stub}=j\tan(\beta l)$. Consequently, the stub must supply $\mp j3.072$ at the two tee positions.
+\begin{table}[H]\centering\small\begin{tabular}{lccc}
+\toprule
+\textbf{Ideal solution} & $d/\lambda_g$ & $l/\lambda_g$ & $\overline{y}(d)+\overline{y}_{\mathrm{stub}}$\\\midrule
+A & 0.357 & 0.300 & $1+j0$\\
+B & 0.449 & 0.200 & $1+j0$\\\bottomrule
+\end{tabular}
+\caption{Both theoretically valid, periodic solutions for ideal lossless lines.}
+\end{table}
+\begin{figure}[H]\centering\includegraphics[width=.66\linewidth]{../figures/smith_solution_locus.png}
+\caption{Original numerical plot of the constant-$|\Gamma|$ trajectory in the reflection-coefficient plane. The two markers are the unit-conductance intersections. This is a reconstructed teaching graphic, not a copy of the handwritten Smith chart.}\end{figure}
+
+\section{Electrical to physical microstrip parameters}
+The stack-up saved inside the supplied KiCad project uses FR-4 with nominal $\varepsilon_r=4.5$, core thickness $h=\SI{1.51}{\milli\metre}$, copper $t=\SI{0.035}{\milli\metre}$ and loss tangent $\tan\delta=0.02$. A previous first-order microstrip sizing calculation yielded $W\approx\SI{2.805}{\milli\metre}$ for nominal \SI{50}{\ohm}; the saved PCB uses $W=\SI{2.80}{\milli\metre}$.
+
+With the previous estimate $\varepsilon_{\mathrm{eff}}\approx3.38994$, the guided wavelength is
+\begin{equation}
+ \lambda_0=\frac{c}{f_0}\simeq\SI{149.90}{\milli\metre},\qquad
+ \lambda_g\simeq\frac{\lambda_0}{\sqrt{\varepsilon_{\mathrm{eff}}}}\simeq\SI{81.41}{\milli\metre}.
+\end{equation}
+This produces the following \emph{ideal electrical-length conversions}, before end-effect, connector-launch or tee corrections:
+\begin{table}[H]\centering\small\begin{tabular}{lrrrr}
+\toprule
+Solution & $d/\lambda_g$ & ideal $d$ (mm) & $l/\lambda_g$ & ideal $l$ (mm)\\\midrule
+A & 0.357 & 29.07 & 0.300 & 24.43\\
+B & 0.449 & 36.54 & 0.200 & 16.28\\\bottomrule
+\end{tabular}
+\end{table}
+The handwritten source worksheet primarily discussed \textbf{solution B} as an initially attractive short-stub option. The later PCB geometry, however, follows a distinct route that is closer to the \textbf{solution A} family. The two solutions must not be conflated.
+
+\section{Supplied KiCad PCB: geometry and practical details}
+The available KiCad 9 project includes a two-layer PCB, a schematic with two coaxial SMA connectors, and the project stack-up. J1 is labelled \texttt{SMA\_VNA}, J2 \texttt{SMA\_LOAD}. The board outline is \SI{50.30}{\milli\metre}$\times$\SI{46.034}{\milli\metre}. The saved RF F.Cu segments define a \SI{2.8}{\milli\metre}-wide tee with three principal paths.
+\begin{figure}[H]\centering\includegraphics[width=.96\linewidth]{../figures/pcb_routing_overview.png}
+\caption{Simplified geometry reconstructed from the last supplied \texttt{.kicad\_pcb} file. The figure is illustrative, not a manufacturing-layer plot or EM model.}\end{figure}
+\begin{table}[H]\centering\small\begin{tabular}{p{.56\linewidth}r}
+\toprule Geometry / reference & \textbf{Value (mm)}\\\midrule
+J2 signal-pad centre to tee junction & 25.9675\\
+Load-side board/connector-edge reference to tee (previous design notes) & $\approx$27.5675\\
+Tee junction to J1 signal-pad centre & 20.00\\
+Tee to open-stub track centreline endpoint & 23.81\\
+Tee to nominal stub edge reference (23.81 + half trace width) & $\approx$25.21\\
+RF track width & 2.80\\\bottomrule
+\end{tabular}
+\end{table}
+These dimensions depend on which feed/termination reference planes are selected; they are \textbf{not identical} to the analytical ideal-A distances of \SI{29.07}{\milli\metre} and \SI{24.43}{\milli\metre}. In particular, adding half the trace width to the geometric stub line gives only a copper-edge reference, \emph{not} a validated model for electromagnetic fringing. A completed design would optimize the transition and open-end termination electromagnetically and then verify the result with a VNA.
+
+\section{Verification status and engineering limitations}
+The earlier project discussion reported a design-rule-check run with \textbf{zero errors} for a reviewed board revision. This workspace has not independently run KiCad DRC on the most recent supplied \texttt{.kicad\_pcb}; the latest status therefore remains \emph{to be checked}. The current file also contains no explicit KiCad \texttt{via} objects. SMA top/bottom ground connectivity, RF return path, connector-launch geometry and open stub parasitics require review.
+
+The ZIP includes Gerber exports from 23 November, whereas the principal PCB file was modified on 25 November. The existing Gerbers are stored in the repository as \textbf{archived, outdated outputs only} and \emph{must not} be used to fabricate the current board. New Gerbers/drill outputs must be generated from the current PCB after DRC and connector checks.
+
+No numerical VNA trace, \SI{2}{\giga\hertz} measured $S_{11}$, EM simulation or fabrication confirmation was included among the supplied files. It would therefore be incorrect to claim verified return loss, matching bandwidth, insertion loss or fabricated performance.
+
+\section{Recommended measurement and completion workflow}
+\begin{enumerate}\setlength{\itemsep}{2pt}
+\item Review the copper stack-up, trace width, SMA edge launch, junction discontinuity and return-current paths in KiCad.
+\item Re-run DRC on the latest PCB and inspect any unconnected pads or ground elements. Regenerate Gerbers and drill files together.
+\item Check dielectric properties for the actual FR-4 supplier and model the physical tee/open end (e.g. EM simulation or equivalent RF optimization).
+\item Manufacture and assemble the PCB with the intended SMA connectors and known load impedance.
+\item Calibrate the VNA to a documented reference plane, measure input $S_{11}$ over a frequency sweep around \SI{2}{\giga\hertz}, and archive Touchstone or CSV data.
+\item Compare measured resonance/minimum reflection with the predicted frequency; explain tolerances and retune if needed.
+\end{enumerate}
+
+\section{Conclusion}
+The project applies classical transmission-line and Smith-chart matching to an implementable FR-4 microstrip tee. The calculations establish two ideal solutions and the KiCad files establish a concrete PCB geometry. The strongest engineering lesson is the distinction between an ideal electrical length and an RF layout with launch, fringe and ground parasitics. \textbf{This repository records a design in progress, not an experimentally verified matching network.}
+
+\vspace{2pt}\hrule\vspace{5pt}
+{\small \textbf{Source provenance.} This report was derived from the user-supplied KiCad design ZIP, a two-page annotated Smith-chart worksheet and earlier design notes. The original worksheet uses a third-party ``The Complete Smith Chart'' template, so the public report provides independently reconstructed English calculations and original figures instead of republishing the annotated source PDF.}
+\end{document}

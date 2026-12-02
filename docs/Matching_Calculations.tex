@@ -1,0 +1,67 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.1cm]{geometry}\usepackage[T1]{fontenc}\usepackage[utf8]{inputenc}\usepackage{lmodern}\usepackage{amsmath,amssymb,booktabs,graphicx,float,microtype,hyperref}
+\hypersetup{colorlinks=false,pdftitle={2 GHz RF Matching Network - Design Calculations}}
+\setlength{\parindent}{0pt}\setlength{\parskip}{6pt}
+\title{\vspace{-1cm}\textbf{Analytical Matching Calculations}\\[5pt]\large 2 GHz Single Open-Circuit Shunt Stub}
+\author{Gurpinder Singh Kaur, Ingrid L\'opez, V\'ictor Donet\\\small University of Barcelona -- High-Frequency Electronics}
+\date{2 December 2026}
+\begin{document}\maketitle\vspace{-6pt}
+\section*{1. Given data and normalized load}
+\begin{align*}
+f_0&=2.000\,\mathrm{GHz},& Z_0&=50\,\Omega,& Z_L&=6.531+j34.531\,\Omega.\\
+\overline{z}_L&=\frac{Z_L}{Z_0}=0.130620+j0.690620,&&\\
+\overline{y}_L&=\frac1{\overline{z}_L}=0.26440355-j1.39796648.
+\end{align*}
+The required stub is open-ended and connected \emph{in parallel} with the main 50 $\Omega$ line. We therefore work in normalized admittance.
+\section*{2. Line admittance transformation}
+For a distance $d$ measured from the load toward the generator,
+\begin{equation}
+\overline{y}(d)=\frac{\overline{y}_L+j\tan(\beta d)}{1+j\overline{y}_L\tan(\beta d)},\qquad \beta=2\pi/\lambda_g.
+\end{equation}
+The tee must lie where the normalized conductance is unity:
+\begin{equation}
+\operatorname{Re}\!\left\{\frac{\overline{y}_L+j\tan(\beta d)}{1+j\overline{y}_L\tan(\beta d)}\right\}=1.
+\end{equation}
+Numerically solving the equation over a 0.5 $\lambda_g$ period gives the two ideal positions and residual susceptances:
+\begin{align*}
+\text{A:}\quad d_A&\approx0.35702\lambda_g,&\overline{y}(d_A)&\approx1+j3.072,\\
+\text{B:}\quad d_B&\approx0.44887\lambda_g,&\overline{y}(d_B)&\approx1-j3.072.
+\end{align*}
+\section*{3. Length of the shunt open stub}
+The input impedance of an ideal lossless open stub is $Z_{\mathrm{in,open}}=-jZ_0\cot(\beta l)$; hence its normalized input admittance is
+\begin{equation}
+\overline{y}_{\mathrm{stub}}=j\tan(\beta l).
+\end{equation}
+For A, the stub must supply $-j3.072$, so $\tan(\beta l_A)=-3.072$, selecting the physical interval $0<l_A<0.5\lambda_g$:
+\begin{equation}l_A\approx0.30008\lambda_g.\end{equation}
+For B, the stub must supply $+j3.072$, so $\tan(\beta l_B)=+3.072$:
+\begin{equation}l_B\approx0.19992\lambda_g.\end{equation}
+In either ideal case, $\overline{y}_{\rm tee}+\overline{y}_{\rm stub}=1$ and the matched input impedance is $Z_{\rm in}=50\,\Omega$ exactly at the design frequency within this ideal model.
+\section*{4. Microstrip conversion}
+The KiCad stack-up specifies $h=1.51\,\mathrm{mm}$ FR-4, $\varepsilon_r=4.5$, $t=0.035\,\mathrm{mm}$ copper and loss tangent $0.02$. The previous preliminary design estimate for a $\sim50\,\Omega$ microstrip was:
+\begin{align*}
+W&\approx2.805\,\mathrm{mm} \ \ \text{(PCB width: 2.80 mm)},\\
+\varepsilon_{\mathrm{eff}}&\approx3.38994,\\
+\lambda_0&=c/f_0\approx149.896\,\mathrm{mm},\\
+\lambda_g&=\lambda_0/\sqrt{\varepsilon_{\mathrm{eff}}}\approx81.413\,\mathrm{mm}.
+\end{align*}
+The corresponding ideal physical lengths (no end/launch/junction correction) are:
+\begin{table}[H]\centering\begin{tabular}{lrrrr}\toprule
+Solution & $d/\lambda_g$ & $d$ (mm) & $l/\lambda_g$ & $l$ (mm)\\\midrule
+A & 0.35702 & 29.07 & 0.30008 & 24.43\\
+B & 0.44887 & 36.54 & 0.19992 & 16.28\\\bottomrule
+\end{tabular}\end{table}
+\section*{5. Reconciliation with the actual PCB}
+The supplied handwritten sheet works through \textbf{B}, but the supplied final KiCad route corresponds to a physically shorter load-side run and a longer open stub, closer to the \textbf{A} design family. Coordinates extracted from the KiCad copper tracks give
+\begin{align*}
+ d_{\mathrm{J2-pad\,center\to\,tee}}&=163.8300-137.8625=25.9675\,\mathrm{mm},\\
+ d_{\mathrm{earlier\,load\,edge\to\,tee}}&\approx27.5675\,\mathrm{mm},\\
+ l_{\mathrm{tee\to\,centerline\,end}}&=137.85-114.04=23.81\,\mathrm{mm},\\
+ l_{\mathrm{tee\to\,nominal\,edge}}&\approx23.81+1.40=25.21\,\mathrm{mm}.
+\end{align*}
+The half-width addition is a geometric edge reference only; it is \textbf{not} an electromagnetic open-end correction. Thus these dimensions cannot be substituted into ideal formulae as if the connector reference planes and fringing had been properly modeled.
+\section*{6. Modeling limitations and validation}
+The nominal FR-4 model ignores frequency-dependent complex permittivity, production tolerances, open-end extension, SMA edge-launch effects and the tee capacitance. The actual load has only been specified at $f_0$. An analytical match does \textbf{not} establish the real PCB $S_{11}$ or bandwidth. Before claiming matching performance, the final board must pass DRC, be manufactured, and be measured with a calibrated VNA. No such dataset was provided.
+\vspace{1em}\hrule\vspace{3pt}
+{\small \textbf{Provenance:} independently typeset English derivation from the supplied two-page Smith-chart worksheet, KiCad board file and earlier design notes.}
+\end{document}
